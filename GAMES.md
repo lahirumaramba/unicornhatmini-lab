@@ -1,0 +1,79 @@
+# Unicorn HAT Mini — Game Progression Roadmap
+
+A curated progression of 12 pixel games tailored specifically for the **Pimoroni Unicorn HAT Mini** (`17 × 7` RGB LEDs + 4 tactile buttons: `A`, `B`, `X`, `Y`), ordered from simplest to most complex.
+
+---
+
+## Tier 1: Tiny & Immediate (Timing, State & Basic Input)
+
+- [ ] **1. Reflex Tug-of-War** *(1P or 2P)*
+  - **Gameplay:** Wait for the center LED to flash green, then press first (`A` vs. `X`) to pull a glowing marker toward your end of the 17-pixel bar. Pressing too early pushes it the wrong way!
+  - **Controls:** `A` (Left player), `X` (Right player / vs. CPU), `B` (Reset)
+  - **Builds:** Frame timing, edge-triggered button callbacks, 1D score/position rendering.
+
+- [ ] **2. Simon Says (4-Corner Memory)**
+  - **Gameplay:** The four corners of the `17 × 7` matrix (`A`=Red, `B`=Blue, `X`=Yellow, `Y`=Green) pulse an expanding color pattern; repeat it using the matching corner buttons.
+  - **Controls:** `A`, `B`, `X`, `Y` (direct 1:1 match with the 4 physical corners)
+  - **Builds:** Simple game state machine (`WATCH` → `INPUT` → `GAME_OVER`), sequence playback, color-fade animations.
+
+- [ ] **3. Falling Catcher**
+  - **Gameplay:** Slide a 2–3 pixel paddle along the bottom row to catch falling gold sparks while dodging red hazards as drop speed increases.
+  - **Controls:** `B` (Move Left), `Y` (Move Right), `A` (Restart)
+  - **Builds:** Continuous entity spawning, tick speed-up, basic point/paddle collision.
+
+---
+
+## Tier 2: Classic Arcade Loops (2D Motion, Physics & Grids)
+
+- [ ] **4. Flappy Pixel**
+  - **Gameplay:** Guide a single bright pixel across the 17-column corridor by tapping to flap through scrolling vertical wall gaps.
+  - **Controls:** Any button (`A`/`B`/`X`/`Y`) to flap
+  - **Builds:** Float gravity & velocity quantized cleanly onto a 7-pixel-tall vertical axis, scrolling obstacle columns.
+
+- [ ] **5. Micro Pong** *(1P vs. AI or 2P Local)*
+  - **Gameplay:** Classic paddle rally across the `17 × 7` court, with dim score pips rendered along the top border.
+  - **Controls:** `A`/`B` (Left paddle Up/Down), `X`/`Y` (Right paddle Up/Down — or toggle AI opponent)
+  - **Builds:** 2D ball velocity, paddle deflection angles, simple AI tracking.
+
+- [ ] **6. Gradient Snake**
+  - **Gameplay:** Classic growing snake across all 119 cells (`17 × 7`), using a head-to-tail color gradient so the body path stays readable even when tightly coiled.
+  - **Controls:** 2-button relative steering (`A` = Turn Left, `X` = Turn Right) or 4-button cardinal mode
+  - **Builds:** Deque grid body management, unoccupied food spawning, self-collision, HSV trail gradients.
+
+---
+
+## Tier 3: Multi-Entity Action (Projectiles, HP Colors & Rotation)
+
+- [ ] **7. RGB Breakout**
+  - **Gameplay:** Bounce a ball off a bottom paddle to clear multi-hit brick rows where LED color encodes remaining brick HP (Magenta → Cyan → Green), plus occasional wide-paddle drops.
+  - **Controls:** `B` (Left), `Y` (Right), `A`/`X` (Launch ball)
+  - **Builds:** Destructible grid tiles, color-encoded state, corner bounce resolution, power-up drops.
+
+- [ ] **8. Side-Scrolling Space Shooter**
+  - **Gameplay:** Pilot a ship on the left column (`x=0`) firing lasers across the 17-column expanse against incoming enemy waves, asteroids, and a multi-pixel boss.
+  - **Controls:** `A` (Up), `B` (Down), `X` (Fire laser), `Y` (Shield / Smart bomb)
+  - **Builds:** Multiple entity pools (projectiles, enemies, hit particles), fire cooldowns, wave scripting.
+
+- [ ] **9. 4-Lane Rhythm Drop**
+  - **Gameplay:** Colored beat notes stream across 4 lanes toward a hit zone; press `A`, `B`, `X`, or `Y` on beat for color-burst accuracy feedback (Perfect / Good / Miss).
+  - **Controls:** `A`, `B`, `X`, `Y` (one button per lane)
+  - **Builds:** Millisecond timing windows, pattern/chart data structures, visual combo feedback without text.
+
+---
+
+## Tier 4: Systems & Worlds (Matrix Transforms, Cameras & Terrain)
+
+- [ ] **10. Portrait Stacker / Micro Tetris (`7 × 17`)**
+  - **Gameplay:** Uses `set_rotation(90)` to turn the board into a tall `7 × 17` well. Shift, rotate, and drop compact polyominoes (triominoes + tetrominoes tuned for 7 columns) with line-clear animations.
+  - **Controls:** `A` (Left), `B` (Right), `X` (Rotate), `Y` (Drop)
+  - **Builds:** Portrait hardware rotation (`7 × 17`), piece rotation matrices, wall kicks, row-clear compaction.
+
+- [ ] **11. Torchlight Micro-Rogue (Scrolling Dungeon)**
+  - **Gameplay:** Explore a larger procedural dungeon (e.g., `32 × 32`) viewed through a scrolling `17 × 7` camera centered on your hero, with warm torchlight brightness falloff, keys, doors, and bump-to-attack monsters.
+  - **Controls:** `A` (Up), `B` (Down), `X` (Left), `Y` (Right)
+  - **Builds:** Camera viewport over a larger world map, procedural room/corridor generation, radial lighting/fog-of-war.
+
+- [ ] **12. Destructible Tank Duel** *(1P vs. AI or 2P)*
+  - **Gameplay:** Two tanks sit on opposite ends of a `17 × 7` procedural hill landscape. Adjust aim angle and hold-to-charge shot power to lob arcing shells that carve real craters out of the pixel terrain, with a wind indicator on the top row.
+  - **Controls:** `A`/`B` (Aim angle), Hold `X` (Charge & fire), `Y` (Move 1px)
+  - **Builds:** Ballistic projectile arcs, destructible terrain bitmap, button hold-duration charging, turn-based loop.
