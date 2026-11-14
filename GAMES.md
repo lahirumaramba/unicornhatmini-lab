@@ -30,10 +30,10 @@ A curated progression of 12 pixel games tailored specifically for the **Pimoroni
 
 ## Tier 2: Classic Arcade Loops (2D Motion, Physics & Grids)
 
-- [ ] **4. Flappy Pixel**
+- [x] **4. Flappy Pixel** ([games/04_flappy_pixel.py](games/04_flappy_pixel.py))
   - **Gameplay:** Guide a single bright pixel across the 17-column corridor by tapping to flap through scrolling vertical wall gaps.
   - **Controls:** Any button (`A`/`B`/`X`/`Y`) to flap
-  - **Builds:** Float gravity & velocity quantized cleanly onto a 7-pixel-tall vertical axis, scrolling obstacle columns.
+  - **Builds:** Float gravity & velocity quantized cleanly onto a 7-pixel-tall vertical axis, scrolling obstacle columns, velocity-tinted bird & wing puffs, retro SFX, `3×5` score & high-score readout.
 
 - [ ] **5. Micro Pong** *(1P vs. AI or 2P Local)*
   - **Gameplay:** Classic paddle rally across the `17 × 7` court, with dim score pips rendered along the top border.

@@ -51,6 +51,7 @@ Every game in [`games/`](games/) is pure hardware-compatible Python — playable
 | # | Game | Layout | Description | Run |
 | :---: | :--- | :---: | :--- | :--- |
 | **01** | **Mattel Auto Race (1976)** | `7×17` Portrait | Shift through 4 gears, dodge 3 lanes of traffic, and beat the timer across 4 laps. | `uv run python games/01_auto_race.py` |
+| **04** | **Flappy Pixel** | `17×7` Landscape | Tap any button to flap a glowing pixel through scrolling pipe gaps with arcade SFX. | `uv run python games/04_flappy_pixel.py` |
 
 Games and demos also share a lightweight retro synthesizer ([`games/common/sound.py`](games/common/sound.py)) that plays through `pygame.mixer` on desktop or a Bluetooth speaker on Raspberry Pi.
 
