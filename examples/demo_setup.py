@@ -12,11 +12,17 @@ import time
 from gpiozero import Button
 from unicornhatmini import UnicornHATMini
 
+# Unicorn HAT Mini tactile button BCM GPIO pins
+PIN_A = 5
+PIN_B = 6
+PIN_X = 16
+PIN_Y = 24
+
 BUTTON_LABELS = {
-    UnicornHATMini.BUTTON_A: "A",
-    UnicornHATMini.BUTTON_B: "B",
-    UnicornHATMini.BUTTON_X: "X",
-    UnicornHATMini.BUTTON_Y: "Y",
+    PIN_A: "A",
+    PIN_B: "B",
+    PIN_X: "X",
+    PIN_Y: "Y",
 }
 
 
@@ -31,10 +37,10 @@ def main() -> None:
     uhm.set_rotation(0)
     width, height = uhm.get_shape()
 
-    button_a = Button(UnicornHATMini.BUTTON_A)
-    button_b = Button(UnicornHATMini.BUTTON_B)
-    button_x = Button(UnicornHATMini.BUTTON_X)
-    button_y = Button(UnicornHATMini.BUTTON_Y)
+    button_a = Button(PIN_A)
+    button_b = Button(PIN_B)
+    button_x = Button(PIN_X)
+    button_y = Button(PIN_Y)
 
     def on_press(btn: Button) -> None:
         name = BUTTON_LABELS.get(btn.pin.number, str(btn.pin.number))

@@ -1,32 +1,28 @@
 [project]
 name = "unicornhatmini-lab"
 version = "0.1.0"
-description = "Drop-in Pygame desktop simulator for Pimoroni Unicorn HAT Mini (unicornhatmini + gpiozero)"
+description = "Pimoroni Unicorn HAT Mini pixel games & desktop Pygame simulator"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "pillow>=10.0.0",
-    "pygame-ce>=2.5.0",
+    "unicornhatmini-sim; sys_platform != 'linux'",
+    "unicornhatmini; sys_platform == 'linux'",
+    "gpiozero; sys_platform == 'linux'",
+    "spidev; sys_platform == 'linux'",
+    "rpi-lgpio; sys_platform == 'linux'",
 ]
-
-[project.scripts]
-unicorn-sim = "_unicorn_sim.cli:main"
 
 [dependency-groups]
 dev = [
     "pytest>=8.0.0",
 ]
 
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+[tool.uv]
+package = false
 
-[tool.hatch.build.targets.wheel]
-packages = [
-    "simulator/_unicorn_sim",
-    "simulator/unicornhatmini",
-    "simulator/gpiozero",
-]
+[tool.uv.sources]
+unicornhatmini-sim = { path = "simulator", editable = true }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

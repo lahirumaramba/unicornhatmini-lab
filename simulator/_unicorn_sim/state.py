@@ -24,6 +24,10 @@ PIN_Y = 24
 VALID_ROTATIONS = (0, 90, 180, 270)
 
 
+class WindowClosedInterrupt(KeyboardInterrupt):
+    """Raised once when the user closes the simulator window or presses Esc."""
+
+
 def _clamp_byte(value: int | float) -> int:
     return max(0, min(255, int(value)))
 
@@ -58,6 +62,7 @@ class SimulatorState:
             }
             self._listeners.clear()
             self._quit_requested: bool = False
+            self._quit_raised: bool = False
             self._runner_active: bool = False
             self._button_cond.notify_all()
 
@@ -85,10 +90,18 @@ class SimulatorState:
             self._quit_requested = True
             self._button_cond.notify_all()
 
+    def consume_quit_interrupt(self) -> bool:
+        """Return True the first time a quit interrupt should be raised, False thereafter."""
+        with self._lock:
+            if self._quit_requested and not self._quit_raised:
+                self._quit_raised = True
+                return True
+            return False
+
     def check_interrupted(self) -> None:
-        """Raise KeyboardInterrupt on worker/game calls if the window was closed."""
-        if self.quit_requested:
-            raise KeyboardInterrupt("Simulator window closed")
+        """Raise WindowClosedInterrupt once if the simulator window was closed."""
+        if self.consume_quit_interrupt():
+            raise WindowClosedInterrupt("Simulator window closed")
 
     # --- Display configuration & pixel buffer ---
 

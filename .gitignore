@@ -11,3 +11,7 @@ dist/
 
 # macOS
 .DS_Store
+
+# Generated video/audio exports
+*.mp4
+*.wav

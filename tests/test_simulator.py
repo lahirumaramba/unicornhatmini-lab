@@ -147,3 +147,26 @@ def test_cli_runner_executes_script(tmp_path) -> None:
     pixels, _, _ = get_state().snapshot_display()
     assert pixels[0][0] == (12, 34, 56)
 
+
+def test_clean_exit_allows_cleanup_show_in_except_block() -> None:
+    uhm = UnicornHATMini()
+    uhm.set_pixel(0, 0, 255, 0, 0)
+    uhm.show()
+
+    # Simulate user pressing Esc / closing window
+    get_state().request_quit()
+
+    cleaned_up = False
+    try:
+        uhm.show()
+    except KeyboardInterrupt:
+        # Standard Pimoroni cleanup block: must NOT raise a second KeyboardInterrupt
+        uhm.clear()
+        uhm.show()
+        cleaned_up = True
+
+    assert cleaned_up
+    pixels, _, _ = get_state().snapshot_display()
+    assert pixels[0][0] == (0, 0, 0)
+
+

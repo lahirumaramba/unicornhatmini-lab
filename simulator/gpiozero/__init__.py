@@ -102,10 +102,11 @@ class Button:
             return False
         if not self._state.runner_active and not self._state.headless:
             renderer = get_renderer()
-            renderer.pump_events()
+            if not self._state.quit_requested:
+                renderer.pump_events()
             if self._state.quit_requested:
                 renderer.close()
-                raise KeyboardInterrupt("Simulator window closed")
+                self._state.check_interrupted()
         else:
             self._state.check_interrupted()
         return self._state.is_button_pressed(self._pin.number)

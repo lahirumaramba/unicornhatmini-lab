@@ -6,7 +6,12 @@ A curated progression of 12 pixel games tailored specifically for the **Pimoroni
 
 ## Tier 1: Tiny & Immediate (Timing, State & Basic Input)
 
-- [ ] **1. Reflex Tug-of-War** *(1P or 2P)*
+- [x] **1. Mattel Auto Race (1976)** ([games/01_auto_race.py](games/01_auto_race.py))
+  - **Gameplay:** Vertical `7 × 17` handheld 4-lap time-trial racer inspired by the 1976 Mattel Electronics classic. Shift gears `1–4` to climb up the highway while weaving across 3 lanes; collisions push you back and downshift to Gear 1 while racing the shoulder timer bar.
+  - **Controls:** `A`/`←` (Steer Left), `B`/`→` (Steer Right), `X`/`↑` (Gear Up), `Y`/`↓` (Gear Down)
+  - **Builds:** Portrait `set_rotation(90)` coordinate layout, multi-gear speed curves, fair traffic spawning, push-back collision recovery, `3×5` pixel score/lap glyphs.
+
+- [ ] **2. Reflex Tug-of-War** *(1P or 2P)*
   - **Gameplay:** Wait for the center LED to flash green, then press first (`A` vs. `X`) to pull a glowing marker toward your end of the 17-pixel bar. Pressing too early pushes it the wrong way!
   - **Controls:** `A` (Left player), `X` (Right player / vs. CPU), `B` (Reset)
   - **Builds:** Frame timing, edge-triggered button callbacks, 1D score/position rendering.
