@@ -47,6 +47,9 @@ def main(argv: list[str] | None = None) -> int:
     worker_done = threading.Event()
 
     def _run_script() -> None:
+        repo_root = script_path.parent.parent
+        if (repo_root / "games").is_dir() and str(repo_root) not in sys.path:
+            sys.path.insert(0, str(repo_root))
         script_dir = str(script_path.parent)
         if script_dir not in sys.path:
             sys.path.insert(0, script_dir)

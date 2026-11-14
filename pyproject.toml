@@ -25,4 +25,5 @@ package = false
 unicornhatmini-sim = { path = "simulator", editable = true }
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tests"]

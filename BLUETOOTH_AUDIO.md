@@ -112,7 +112,7 @@ pw-play /usr/share/sounds/alsa/Front_Center.wav
 ## 4. Tips for Game Sound Effects on Pi Zero 2 W
 
 - **Keep audio in stereo A2DP mode:** Many portable speakers include a built-in microphone (`bluez_input...` in `wpctl status`). Avoid opening audio *input/recording* streams in game code, as activating the mic switches the speaker from high-quality **A2DP** output to low-bitrate **HFP/HSP** call quality.
-- **Short SFX clipping (speaker auto-sleep):** Some Bluetooth speakers enter power-save sleep after a few seconds of silence and clip the first `100–250 ms` of short retro beeps. Keeping an audio mixer open while a game runs (e.g., `pygame.mixer.init()` or a silent background stream) keeps the A2DP transport awake for instant sound effects.
+- **Use `games.common.SoundBank` for game SFX ([games/common/sound.py](games/common/sound.py)):** One-shot CLI calls (`pw-play clip.wav`) let WirePlumber and Bluetooth speaker amplifiers enter standby between presses, clipping `35–95 ms` retro chirps. `SoundBank` keeps a single persistent `48 kHz` stereo PipeWire/ALSA stream open with an inaudible `±1` LSB (`-90 dBFS`) keep-alive dither and mixes overlapping voices in memory (~10.7 ms slices).
 - **2.4 GHz Wi-Fi / Bluetooth coexistence:** The Pi Zero 2 W shares a single 2.4 GHz radio and antenna between Wi-Fi and Bluetooth. Store `.wav` sound effects locally in the repo rather than streaming audio over Wi-Fi during gameplay to avoid dropouts.
 - **Inspecting logs if connection fails:**
   ```bash
