@@ -62,7 +62,19 @@ When a game sets `set_rotation(90)` or `set_rotation(270)` (like `01_auto_race.p
 
 ## Running on a Real Raspberry Pi
 
-Make sure SPI is enabled first (`sudo raspi-config nonint do_spi 0`). You can run the repo on your Raspberry Pi using **either** `uv` or Raspberry Pi OS's system Python:
+### 1. Enable SPI & Free CS Pins (One-Time Setup on Bookworm / Trixie)
+Pimoroni's `unicornhatmini` driver opens `/dev/spidev0.*` for SPI data/clock (`GPIO 10/11`), **and** manually claims `GPIO 8` (`CE0`) and `GPIO 7` (`CE1`) as regular GPIO outputs. On modern Raspberry Pi OS (Bookworm / Trixie, `rpi-lgpio`), the kernel SPI driver strictly locks `GPIO 8` and `GPIO 7`, causing `lgpio.error: 'GPIO busy'`.
+
+Enable SPI and remap the kernel's hardware CS lines onto unused pins (`GPIO 26` and `GPIO 27` — unconnected on Unicorn HAT Mini), then reboot once:
+
+```bash
+sudo raspi-config nonint do_spi 0
+echo "dtoverlay=spi0-2cs,cs0_pin=26,cs1_pin=27" | sudo tee -a /boot/firmware/config.txt
+sudo reboot
+```
+
+### 2. Run Games & Examples
+You can run the repo on your Raspberry Pi using **either** `uv` or Raspberry Pi OS's system Python:
 
 ### Option 1: Using `uv` (`uv sync` / `uv run`)
 `pyproject.toml` uses platform markers (`sys_platform == 'linux'`), so running `uv` on the Raspberry Pi skips `simulator/` completely and installs Pimoroni's real `unicornhatmini`, `gpiozero`, `spidev`, and `rpi-lgpio` drivers into `.venv`:
