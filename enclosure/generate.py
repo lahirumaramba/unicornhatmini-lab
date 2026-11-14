@@ -25,8 +25,8 @@ def _stadium_xz_solid(width_x: float, height_z: float, depth_y: float, r: float)
 
 
 def _stadium_yz_solid(width_y: float, height_z: float, depth_x: float, r: float) -> bd.Part:
-    """Create an X-extruded rounded rectangle centered at the origin."""
-    sk = _rounded_rect_sketch(width_y, height_z, min(r, 0.49 * min(width_y, height_z)))
+    """Create an X-extruded rounded rectangle centered at the origin (width along Y, height along Z)."""
+    sk = _rounded_rect_sketch(height_z, width_y, min(r, 0.49 * min(width_y, height_z)))
     return bd.Rot(0, 90, 0) * bd.extrude(sk, amount=depth_x / 2.0, both=True)
 
 
@@ -59,14 +59,14 @@ def build_enclosure(p: EnclosureParams = EnclosureParams()) -> dict[str, bd.Part
     )
     top_shell -= main_cavity
 
-    # Diffuser display aperture (overlaps outer baffle wall by 0.28 mm per side)
+    # Diffuser display aperture (overlaps outer baffle wall by 0.22 mm per side)
     cell_w = p.led_pitch_x - p.baffle_wall_thick
     cell_h = p.led_pitch_y - p.baffle_wall_thick
     grid_open_w = (p.led_cols - 1) * p.led_pitch_x + cell_w
     grid_open_h = (p.led_rows - 1) * p.led_pitch_y + cell_h
-    diff_w = grid_open_w + 0.56
-    diff_h = grid_open_h + 0.56
-    diff_r = 0.80
+    diff_w = grid_open_w + 0.44
+    diff_h = grid_open_h + 0.44
+    diff_r = 0.70
 
     diff_sk = bd.Pos(p.grid_center_x, p.grid_center_y) * _rounded_rect_sketch(diff_w, diff_h, diff_r)
     diffuser_cut = bd.Pos(0, 0, p.diffuser_bottom_z) * bd.extrude(
@@ -95,104 +95,140 @@ def build_enclosure(p: EnclosureParams = EnclosureParams()) -> dict[str, bd.Part
     )
     top_shell -= baffle_wells
 
-    # 4x Corner PCB-stop bosses + tapered M2.5 self-centering alignment pins for Unicorn HAT Mini
-    # Note: align_pin_len (1.20 mm) stays inside the 1.60 mm Unicorn PCB -> clears aluminum case screws!
+    # 2x +Y Corner PCB-stop bosses + tapered M2.5 alignment pins ONLY at (±29.00, +11.50)!
+    # (Unicorn HAT Mini has NO mounting holes on -Y; align_pin_len=1.20 mm stays inside 1.60 mm PCB.)
     hole_xs = (-0.5 * p.mount_hole_span_x, +0.5 * p.mount_hole_span_x)
-    hole_ys = (-0.5 * p.mount_hole_span_y, +0.5 * p.mount_hole_span_y)
+    unicorn_hole_y = +0.5 * p.mount_hole_span_y  # +11.50 mm ONLY
     boss_h = (p.baffle_bottom_z + 0.40) - p.unicorn_top_z
     for hx in hole_xs:
-        for hy in hole_ys:
-            boss = bd.Pos(hx, hy, p.unicorn_top_z) * bd.Cylinder(
-                radius=0.5 * p.boss_diam,
-                height=boss_h,
-                align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
-            )
-            pin = bd.Pos(hx, hy, p.unicorn_top_z - p.align_pin_len) * bd.Cone(
-                bottom_radius=0.5 * (p.align_pin_diam - 0.35),
-                top_radius=0.5 * p.align_pin_diam,
-                height=p.align_pin_len + 0.20,
-                align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
-            )
-            top_shell += boss + pin
+        boss = bd.Pos(hx, unicorn_hole_y, p.unicorn_top_z) * bd.Cylinder(
+            radius=0.5 * p.boss_diam,
+            height=boss_h,
+            align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
+        )
+        pin = bd.Pos(hx, unicorn_hole_y, p.unicorn_top_z - p.align_pin_len) * bd.Cone(
+            bottom_radius=0.5 * (p.align_pin_diam - 0.35),
+            top_radius=0.5 * p.align_pin_diam,
+            height=p.align_pin_len + 0.20,
+            align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
+        )
+        top_shell += boss + pin
 
-    # 4x Built-in Vertical-Cantilever Flex Buttons (A, B on left; X, Y on right)
-    for sx in (-1.0, +1.0):
-        bx = sx * p.btn_offset_x
-        for sy in (-1.0, +1.0):
-            by = sy * p.btn_offset_y
-            gap = p.btn_slot_gap
+    # 4x Symmetric Flat Pin-Free PCB-Stop Pads over bare FR4 zones (between buttons & at -Y corners)
+    # Keeps the Unicorn PCB 100% level and rigid against button presses without needing -Y holes!
+    flat_stops = [
+        # Central inter-button bare FR4 bridges (y in [-3.80, -2.50])
+        (-30.85, -3.16, 2.40, 1.25),
+        (+30.85, -3.16, 2.40, 1.25),
+        # -Y corner silkscreen 'B' and 'Y' bare FR4 zones (clear of LEDs, R3.0 corner & leads)
+        (-30.60, -13.20, 1.90, 1.70),
+        (+30.60, -13.20, 1.90, 1.70),
+    ]
+    for sx_c, sy_c, sw_x, sw_y in flat_stops:
+        stop_pad = bd.Pos(sx_c, sy_c, p.unicorn_top_z) * bd.Box(
+            sw_x,
+            sw_y,
+            boss_h,
+            align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
+        )
+        top_shell += stop_pad
 
-            # 1) Interior switch-body pocket
-            pocket_y_min = min(by - 0.5 * p.btn_cap_h - gap, sy * p.btn_arm_end_y)
-            pocket_y_max = max(by + 0.5 * p.btn_cap_h + gap, sy * p.btn_arm_end_y)
-            pocket_cy = 0.5 * (pocket_y_min + pocket_y_max)
-            pocket_h = abs(pocket_y_max - pocket_y_min)
-            pocket_w = p.btn_cap_w + 2.0 * gap + 0.40
-            sw_pocket = bd.Pos(bx, pocket_cy, p.unicorn_top_z - 0.5) * bd.Box(
-                pocket_w,
-                pocket_h,
-                (H - p.btn_cap_thick) - (p.unicorn_top_z - 0.5),
-                align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
-            )
-            top_shell -= sw_pocket
+    # 4x Symmetric Opposing-Cantilever Flex Buttons (B, A on -X; Y, X on +X)
+    # Each tuple: (name, switch_x, cap_x, plunger_x, switch_y, anchor_y, sw_pocket_xmin, sw_pocket_xmax)
+    button_specs = [
+        ("B", p.btn_x_left,  p.btn_cap_x_left,  p.btn_cap_x_left + 0.55,  p.btn_y_bottom, p.btn_arm_anchor_bottom, -32.95, -29.05),
+        ("A", p.btn_x_left,  p.btn_cap_x_left,  p.btn_cap_x_left + 0.55,  p.btn_y_top,    p.btn_arm_anchor_top,    -32.95, -29.05),
+        ("Y", p.btn_x_right, p.btn_cap_x_right, p.btn_cap_x_right - 0.55, p.btn_y_bottom, p.btn_arm_anchor_bottom, +29.05, +32.95),
+        ("X", p.btn_x_right, p.btn_cap_x_right, p.btn_cap_x_right - 0.55, p.btn_y_top,    p.btn_arm_anchor_top,    +29.05, +32.95),
+    ]
+    gap = p.btn_slot_gap
+    sw_clear_top_z = p.unicorn_top_z + p.btn_switch_height + 0.35  # 21.05 mm: clears 2.0mm switch + gull-wings
+    cap_travel_floor_z = p.unicorn_top_z + 1.95                    # 20.65 mm: >=0.75mm free travel under cap
 
-            # 2) Living-hinge thinning pocket (0.60 mm = 3-layer flex beam)
-            hinge_y0 = by + sy * (0.5 * p.btn_cap_h)
-            hinge_y1 = sy * (p.btn_arm_end_y + 0.15)
-            hinge_cy = 0.5 * (hinge_y0 + hinge_y1)
-            hinge_len = abs(hinge_y1 - hinge_y0)
-            hinge_relief = bd.Pos(bx, hinge_cy, p.unicorn_top_z - 0.5) * bd.Box(
-                p.btn_arm_w + 2.0 * gap + 0.40,
-                hinge_len,
-                (H - p.btn_flex_thick) - (p.unicorn_top_z - 0.5),
-                align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
-            )
-            top_shell -= hinge_relief
+    for _bname, _bx, cap_x, plg_x, by, anchor_y, sw_xmin, sw_xmax in button_specs:
+        arm_dir = 1.0 if anchor_y > by else -1.0  # +1 if hinging toward +Y (B, Y); -1 if toward -Y (A, X)
 
-            # 3) U-shaped through-slot isolating button pad & flex arm on 3 sides
-            arm_mid_y = 0.5 * (by + sy * p.btn_arm_end_y)
-            arm_span_y = abs(sy * p.btn_arm_end_y - by)
+        # 1) Lower SMD switch-body & gull-wing solder-lead clearance pocket (strictly opaque to Col 0/16 LEDs!)
+        sw_pocket_cx = 0.5 * (sw_xmin + sw_xmax)
+        sw_pocket_w = sw_xmax - sw_xmin
+        sw_pocket = bd.Pos(sw_pocket_cx, by, p.unicorn_top_z - 0.50) * bd.Box(
+            sw_pocket_w,
+            5.40,
+            sw_clear_top_z - (p.unicorn_top_z - 0.50),
+            align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
+        )
+        top_shell -= sw_pocket
 
-            outer_pad = bd.Pos(bx, by) * _rounded_rect_sketch(
-                p.btn_cap_w + 2.0 * gap,
-                p.btn_cap_h + 2.0 * gap,
-                p.btn_cap_corner_r + gap,
-            )
-            outer_arm = bd.Pos(bx, arm_mid_y) * bd.Rectangle(
-                p.btn_arm_w + 2.0 * gap, arm_span_y
-            )
-            outer_u = outer_pad + outer_arm
+        # 2) Upper movable-cap pocket (directly under cap_x so cap travels freely without hitting outer wall)
+        y_outer_edge = by - arm_dir * (0.5 * p.btn_cap_h + gap + 0.20)
+        cap_pock_ymin = min(y_outer_edge, anchor_y - arm_dir * 0.20)
+        cap_pock_ymax = max(y_outer_edge, anchor_y - arm_dir * 0.20)
+        cap_pocket = bd.Pos(
+            cap_x,
+            0.5 * (cap_pock_ymin + cap_pock_ymax),
+            cap_travel_floor_z,
+        ) * bd.Box(
+            p.btn_cap_w + 2.0 * gap + 0.24,
+            cap_pock_ymax - cap_pock_ymin,
+            (H - p.btn_cap_thick) - cap_travel_floor_z,
+            align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
+        )
+        top_shell -= cap_pocket
 
-            inner_pad = bd.Pos(bx, by) * _rounded_rect_sketch(
-                p.btn_cap_w, p.btn_cap_h, p.btn_cap_corner_r
-            )
-            inner_arm_mid_y = 0.5 * (by + sy * (p.btn_arm_end_y + 1.0))
-            inner_arm_span_y = abs(sy * (p.btn_arm_end_y + 1.0) - by)
-            inner_arm = bd.Pos(bx, inner_arm_mid_y) * bd.Rectangle(
-                p.btn_arm_w, inner_arm_span_y
-            )
-            kept_tongue = inner_pad + inner_arm
+        # 3) Living-hinge thinning pocket (0.60 mm = 3 layers at 0.20 mm)
+        hinge_y0 = by + arm_dir * (0.5 * p.btn_cap_h)
+        hinge_y1 = anchor_y + arm_dir * 0.12
+        hinge_relief = bd.Pos(
+            cap_x,
+            0.5 * (hinge_y0 + hinge_y1),
+            cap_travel_floor_z,
+        ) * bd.Box(
+            p.btn_arm_w + 2.0 * gap + 0.24,
+            abs(hinge_y1 - hinge_y0),
+            (H - p.btn_flex_thick) - cap_travel_floor_z,
+            align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
+        )
+        top_shell -= hinge_relief
 
-            u_slot_sk = outer_u - kept_tongue
-            u_slot_cut = bd.Pos(0, 0, p.unicorn_top_z - 0.5) * bd.extrude(
-                u_slot_sk, amount=(H - p.unicorn_top_z + 1.0)
-            )
-            top_shell -= u_slot_cut
+        # 4) U-shaped through-slot isolating button pad & flex arm on 3 sides (z = 20.95..H)
+        outer_pad = bd.Pos(cap_x, by) * _rounded_rect_sketch(
+            p.btn_cap_w + 2.0 * gap,
+            p.btn_cap_h + 2.0 * gap,
+            p.btn_cap_corner_r + gap,
+        )
+        outer_arm = bd.Pos(cap_x, 0.5 * (by + anchor_y)) * bd.Rectangle(
+            p.btn_arm_w + 2.0 * gap, abs(anchor_y - by)
+        )
+        outer_u = outer_pad + outer_arm
 
-            # 4) Cylindrical switch-actuator plunger behind button cap
-            plunger_z0 = p.unicorn_top_z + p.btn_switch_height + p.btn_pretravel_gap
-            plunger_z1 = H - 0.5 * p.btn_cap_thick
-            plunger = bd.Pos(bx, by, plunger_z0) * bd.Cylinder(
-                radius=0.5 * p.btn_plunger_diam,
-                height=plunger_z1 - plunger_z0,
-                align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
-            )
-            top_shell += plunger
+        inner_pad = bd.Pos(cap_x, by) * _rounded_rect_sketch(
+            p.btn_cap_w, p.btn_cap_h, p.btn_cap_corner_r
+        )
+        anchor_ext = anchor_y + arm_dir * 1.0
+        inner_arm = bd.Pos(cap_x, 0.5 * (by + anchor_ext)) * bd.Rectangle(
+            p.btn_arm_w, abs(anchor_ext - by)
+        )
+        kept_tongue = inner_pad + inner_arm
 
-            # 5) Flush-friendly recessed tactile ring on exterior button face
-            ring_sk = bd.Pos(bx, by) * (bd.Circle(1.15) - bd.Circle(0.65))
-            ring_cut = bd.Pos(0, 0, H - 0.20) * bd.extrude(ring_sk, amount=0.30)
-            top_shell -= ring_cut
+        u_slot_sk = outer_u - kept_tongue
+        u_slot_cut = bd.Pos(0, 0, sw_clear_top_z - 0.15) * bd.extrude(
+            u_slot_sk, amount=(H - (sw_clear_top_z - 0.15) + 0.50)
+        )
+        top_shell -= u_slot_cut
+
+        # 5) Rounded-pill switch-actuator plunger covering exact physical switch stem center
+        plunger_z0 = p.unicorn_top_z + p.btn_switch_height + p.btn_pretravel_gap
+        plunger_z1 = H - 0.5 * p.btn_cap_thick
+        plg_sk = bd.Pos(plg_x, by) * _rounded_rect_sketch(
+            p.btn_plunger_w, p.btn_plunger_h, 0.65
+        )
+        plunger = bd.Pos(0, 0, plunger_z0) * bd.extrude(plg_sk, amount=(plunger_z1 - plunger_z0))
+        top_shell += plunger
+
+        # 6) Flush-friendly recessed tactile ring on exterior button face
+        ring_sk = bd.Pos(cap_x, by) * (bd.Circle(1.05) - bd.Circle(0.58))
+        ring_cut = bd.Pos(0, 0, H - 0.20) * bd.extrude(ring_sk, amount=0.30)
+        top_shell -= ring_cut
 
     # Snap-fit stepped rabbet inside bottom rim of Top Shell
     rabbet_expand = p.snap_lip_thick + p.snap_clearance
@@ -297,9 +333,10 @@ def build_enclosure(p: EnclosureParams = EnclosureParams()) -> dict[str, bd.Part
         bottom_shell = bd.chamfer(win_bottom_edges, length=0.50)
 
     # 4x Internal screw-head relief pockets in the 1.40 mm back retaining lip
-    # Ensures flat seating even if PI-ZERO-CASE-B bottom M2.5 screws sit slightly proud
+    # (Waveshare PI-ZERO-CASE-B has 4 bottom screws at (±29.0, ±11.5))
+    hole_ys_all = (-0.5 * p.mount_hole_span_y, +0.5 * p.mount_hole_span_y)
     for hx in hole_xs:
-        for hy in hole_ys:
+        for hy in hole_ys_all:
             screw_relief = bd.Pos(hx, hy, p.back_lip_thick - 0.80) * bd.Cylinder(
                 radius=3.20,
                 height=1.20,
@@ -332,7 +369,7 @@ def build_enclosure(p: EnclosureParams = EnclosureParams()) -> dict[str, bd.Part
     bottom_shell -= bd.Pos(0, 0, p.back_lip_thick) * bd.extrude(inner_sk, amount=p.split_z + 5.0)
 
     # Internal blind pocket on left wall (-X) clearing inserted microSD card (~2.2 mm overhang!)
-    sd_reach_x = -0.5 * p.pcb_length - 2.35  # Reaches x = -34.85 mm (leaves ~1.25 mm outer skin)
+    sd_reach_x = -0.5 * p.pcb_length - 2.35  # Reaches x = -34.85 mm (leaves 1.15 mm outer skin)
     sd_pocket_w = (-0.5 * p.inner_length + 1.0) - sd_reach_x
     sd_pocket_cx = 0.5 * (sd_reach_x + (-0.5 * p.inner_length + 1.0))
     sd_pocket = bd.Pos(sd_pocket_cx, 0.0, p.pi_bottom_z - 1.20) * bd.Box(
@@ -342,7 +379,6 @@ def build_enclosure(p: EnclosureParams = EnclosureParams()) -> dict[str, bd.Part
         align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
     )
     bottom_shell -= sd_pocket
-    # Also relieve microSD pocket slightly into Top Shell rabbet if card sits near split_z
     top_sd_pocket = bd.Pos(sd_pocket_cx, 0.0, p.split_z - 0.5) * bd.Box(
         sd_pocket_w,
         18.0,
@@ -356,7 +392,7 @@ def build_enclosure(p: EnclosureParams = EnclosureParams()) -> dict[str, bd.Part
     port_pocket_d = (-0.5 * p.inner_width + 1.0) - port_reach_y
     port_pocket_cy = 0.5 * (port_reach_y + (-0.5 * p.inner_width + 1.0))
     port_relief = bd.Pos(-6.0, port_pocket_cy, p.pi_top_z - 0.60) * bd.Box(
-        42.0,  # Covers x from -27.0 (mini-HDMI) to +15.0 (USB OTG)
+        42.0,
         port_pocket_d,
         (p.split_z + p.snap_lip_height + 1.0) - (p.pi_top_z - 0.60),
         align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
@@ -383,27 +419,46 @@ def build_enclosure(p: EnclosureParams = EnclosureParams()) -> dict[str, bd.Part
     bottom_shell -= shroud_cut
 
     # -------------------------------------------------------------------------
-    # PART 4: 3-MINUTE FIT-CHECK STENCIL (0.80 mm calibration card)
+    # PART 4: SELF-PINNING 3-MINUTE FIT-CHECK STENCIL (0.80 mm card + 2x M2.5 pins)
     # -------------------------------------------------------------------------
+    # Built in assembly frame (card top at Z=0.80, underside at Z=0.00 resting on switch housings,
+    # and 2x tapered M2.5 pins at (±29.00, +11.50) protruding to Z=-2.30 mm so they click straight
+    # into the Unicorn HAT Mini's two mounting holes hands-free!). Flipped onto Z=0 for printing.
     stencil_base_sk = _rounded_rect_sketch(p.pcb_length, p.pcb_width, p.pcb_corner_radius)
-    hole_sk = bd.Sketch() + [
-        bd.Pos(hx, hy) * bd.Circle(0.5 * (p.mount_hole_diam + 0.15))
-        for hx in hole_xs
-        for hy in hole_ys
-    ]
+    # Oval sight windows matching the 1.8 x 2.6 mm switch stems leave a solid 0.70 mm outer rim on both sides
     btn_sight_sk = bd.Sketch() + [
-        bd.Pos(sx * p.btn_offset_x, sy * p.btn_offset_y) * bd.Circle(1.65)
-        for sx in (-1.0, +1.0)
-        for sy in (-1.0, +1.0)
+        bd.Pos(bx_s, by_s) * _rounded_rect_sketch(1.90, 2.50, 0.85)
+        for bx_s in (p.btn_x_left, p.btn_x_right)
+        for by_s in (p.btn_y_bottom, p.btn_y_top)
     ]
-    stencil_2d = stencil_base_sk - hole_sk - btn_sight_sk - pixel_sk
-    fit_check_stencil = bd.extrude(stencil_2d, amount=0.80)
+    stencil_2d = stencil_base_sk - btn_sight_sk - pixel_sk
+    stencil_card = bd.extrude(stencil_2d, amount=0.80)
+    for hx in hole_xs:
+        s_boss = bd.Pos(hx, unicorn_hole_y, -1.40) * bd.Cylinder(
+            radius=2.30,
+            height=1.50,
+            align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
+        )
+        s_pin = bd.Pos(hx, unicorn_hole_y, -2.50) * bd.Cone(
+            bottom_radius=0.5 * (p.align_pin_diam - 0.35),
+            top_radius=0.5 * p.align_pin_diam,
+            height=1.25,
+            align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
+        )
+        # Tiny sight bore through center of pin so hole concentricity is also visible from above!
+        stencil_card += s_boss + s_pin
+        sight_bore = bd.Pos(hx, unicorn_hole_y, -3.0) * bd.Cylinder(
+            radius=0.55,
+            height=4.5,
+            align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
+        )
+        stencil_card -= sight_bore
 
     return {
         "top_shell_asm": top_shell,
         "diffuser_asm": diffuser_sheet,
         "bottom_shell_asm": bottom_shell,
-        "fit_check_stencil": fit_check_stencil,
+        "fit_check_stencil_asm": stencil_card,
     }
 
 
@@ -413,14 +468,16 @@ def to_print_orientation(
     """Orient all parts flat on Z=0 for zero-support printing on Bambu PEI plates."""
     H = p.total_height
     flip_top = bd.Pos(0, 0, H) * bd.Rot(180, 0, 0)
+    flip_stencil = bd.Pos(0, 0, 0.80) * bd.Rot(180, 0, 0)
     top_print = flip_top * parts["top_shell_asm"]
     diff_print = flip_top * parts["diffuser_asm"]
     bot_print = parts["bottom_shell_asm"]
+    stencil_print = flip_stencil * parts["fit_check_stencil_asm"]
     return {
         "top_shell": top_print,
         "diffuser_0_4mm": diff_print,
         "bottom_shell": bot_print,
-        "fit_check_stencil": parts["fit_check_stencil"],
+        "fit_check_stencil": stencil_print,
     }
 
 
@@ -514,14 +571,15 @@ def main() -> None:
     out_dir = Path(__file__).resolve().parent / "out"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    print("Building parametric CAD solids (Aluminum Armor Heatsink Edition)...")
+    print("Building parametric CAD solids (Hardware-Calibrated Edition)...")
     asm_parts = build_enclosure(p)
     print_parts = to_print_orientation(asm_parts, p)
 
     for name, part in print_parts.items():
         bb = part.bounding_box()
+        n_solids = len(part.solids())
         print(
-            f"  {name:20s} | valid={part.is_valid} | vol={part.volume:8.1f} mm^3 | "
+            f"  {name:20s} | valid={part.is_valid} | solids={n_solids} | vol={part.volume:8.1f} mm^3 | "
             f"bbox=({bb.size.X:.2f} x {bb.size.Y:.2f} x {bb.size.Z:.2f}) mm | "
             f"z=[{bb.min.Z:.2f}, {bb.max.Z:.2f}]"
         )

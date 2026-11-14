@@ -78,9 +78,10 @@ def build_prop_boards(p: EnclosureParams) -> dict[str, tuple[bd.Part, tuple[int,
     )
     pi_ports = pwr_usb + otg_usb + hdmi
 
-    # 3. Unicorn HAT Mini PCB + 2x20 female header + 4 tactile switches
+    # 3. Unicorn HAT Mini PCB (ONLY 2 +Y holes!) + 2x20 female header + 4 tactile switches
+    uni_holes = bd.Pos(-29.0, 11.5) * bd.Circle(1.375) + bd.Pos(29.0, 11.5) * bd.Circle(1.375)
     uni_pcb = bd.Pos(0, 0, p.unicorn_bottom_z) * bd.extrude(
-        pi_sk - holes, amount=p.unicorn_pcb_thick
+        pi_sk - uni_holes, amount=p.unicorn_pcb_thick
     )
     header = bd.Pos(0, 11.5, p.unicorn_bottom_z - 8.5) * bd.Box(
         50.8, 5.0, 8.5, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
@@ -88,10 +89,10 @@ def build_prop_boards(p: EnclosureParams) -> dict[str, tuple[bd.Part, tuple[int,
     uni_pcb += header
 
     switches = bd.Part() + [
-        bd.Pos(sx * p.btn_offset_x, sy * p.btn_offset_y, p.unicorn_top_z)
-        * bd.Cylinder(1.45, p.btn_switch_height, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-        for sx in (-1.0, 1.0)
-        for sy in (-1.0, 1.0)
+        bd.Pos(bx_s, by_s, p.unicorn_top_z)
+        * bd.Box(2.9, 4.0, p.btn_switch_height, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+        for bx_s in (p.btn_x_left, p.btn_x_right)
+        for by_s in (p.btn_y_bottom, p.btn_y_top)
     ]
 
     return {
@@ -344,6 +345,10 @@ def main() -> None:
     webgl_bundle = {
         "total_height": round(p.total_height, 2),
         "unicorn_top_z": round(p.unicorn_top_z, 2),
+        "grid_cx": round(p.grid_center_x, 3),
+        "grid_cy": round(p.grid_center_y, 3),
+        "pitch_x": round(p.led_pitch_x, 4),
+        "pitch_y": round(p.led_pitch_y, 4),
         "parts": {
             "bottom_shell": quantize_mesh_for_webgl(cad_bot[0], cad_bot[1]),
             "alu_armor": quantize_mesh_for_webgl(prop_meshes["alu_armor"][0][0], prop_meshes["alu_armor"][0][1]),
@@ -415,9 +420,9 @@ def main() -> None:
             diff_px = []
             diff_glow_factor = max(0.0, 1.0 - ex * 1.45)
             for c in range(p.led_cols):
-                lx = (c - 8.0) * p.led_pitch_x
+                lx = p.grid_center_x + (c - 8.0) * p.led_pitch_x
                 for r in range(p.led_rows):
-                    ly = (r - 3.0) * p.led_pitch_y
+                    ly = p.grid_center_y + (r - 3.0) * p.led_pitch_y
                     rgb, inten = led_pattern(c, r, phase)
                     if inten > 0.04:
                         led_pts.append((lx, ly, p.unicorn_top_z + 0.55 + z_uni, rgb))
