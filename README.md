@@ -8,6 +8,7 @@ Drop-in Pygame desktop simulator for [`pimoroni/unicornhatmini-python`](https://
 
 ```text
 ├── GAMES.md                       # 12-game progression roadmap
+├── BLUETOOTH_AUDIO.md             # Headless Pi Zero 2 W Bluetooth speaker setup for game SFX
 ├── pyproject.toml                 # Platform-aware dependencies (Mac sim vs. Linux Pi hardware)
 ├── simulator/                     # Desktop simulator sub-package (`unicornhatmini-sim`)
 │   ├── pyproject.toml             # Installed automatically on macOS/Windows only
@@ -98,6 +99,9 @@ pip install --break-system-packages unicornhatmini
 # Run any game or example directly (if a stale .venv exists from earlier, remove it with `rm -rf .venv`):
 python3 games/01_auto_race.py
 ```
+
+### 3. Optional: Bluetooth Speaker for Game Sound Effects
+Since neither the Raspberry Pi Zero 2 W nor the Unicorn HAT Mini has an onboard speaker or audio jack, see [BLUETOOTH_AUDIO.md](BLUETOOTH_AUDIO.md) for headless SSH Bluetooth pairing and PipeWire/WirePlumber setup.
 
 ## Running Tests
 
