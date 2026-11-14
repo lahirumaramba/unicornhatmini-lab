@@ -1,5 +1,9 @@
 # Unicorn HAT Mini + Raspberry Pi Zero 2 W Handheld Enclosure (Aluminum Heatsink Edition)
 
+![3D Enclosure Orbiting & Exploded Preview](../docs/enclosure_preview.gif)
+
+> **Interactive 3D Viewer:** Open [`docs/enclosure.html`](../docs/enclosure.html) locally in any browser (or via GitHub Pages at [`lahirumaramba.github.io/unicornhatmini-lab/enclosure.html`](https://lahirumaramba.github.io/unicornhatmini-lab/enclosure.html)) to orbit, zoom, explode layers, toggle X-ray mode, and preview live `17×7` game scenes.
+
 Parametric `build123d` enclosure tailored for a **Raspberry Pi Zero 2 W inside the Waveshare Aluminum Alloy Protection Case (`PI-ZERO-CASE-B` / SKU 23027, `65 × 30 × 13 mm`)** + **Pimoroni Unicorn HAT Mini** plugged directly onto the 40-pin GPIO header (`71.6 × 36.6 × 22.5 mm` outer dimensions):
 
 - **Soft "Display" Front (`0.40 mm` Diffuser + `2.40 mm` Dark 17×7 Pixel Baffle):** Hides unlit SMD LEDs and isolates all 119 RGB LEDs into crisp `2.24 × 2.24 mm` square pixels with zero bleed.
