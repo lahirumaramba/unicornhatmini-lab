@@ -68,7 +68,7 @@ A curated progression of 12 pixel games tailored specifically for the **Pimoroni
 
 ## Tier 4: Systems & Worlds (Matrix Transforms, Cameras & Terrain)
 
-- [x] **10. Micro Tetris / Portrait Stacker (`7 × 17`)** ([games/10_tetris.py](games/10_tetris.py))
+- [x] **10. Micro Tetris / Portrait Stacker (`7 × 17`)** ([games/10_tetris.py](games/10_tetris.py) · [screenshots](docs/micro_tetris.md))
   - **Gameplay:** Uses `set_rotation(90)` to turn the board into a tall `7 × 17` handheld well. Shift, rotate, and drop 7-bag tetrominoes with wall kicks, a dim ghost landing preview, line-clear & quad-Tetris animations, retro SFX, and a `3×5` lines readout on Game Over.
   - **Controls:** `A`/`←` (Left), `B`/`→` (Right), `X`/`↑` (Rotate), `Y`/`↓` (Soft Drop)
   - **Builds:** Portrait hardware rotation (`7 × 17`), 7-bag randomizer, piece rotation & wall kicks, DAS/soft-drop hold handling, row-clear compaction.
