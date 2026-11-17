@@ -68,10 +68,10 @@ A curated progression of 12 pixel games tailored specifically for the **Pimoroni
 
 ## Tier 4: Systems & Worlds (Matrix Transforms, Cameras & Terrain)
 
-- [ ] **10. Portrait Stacker / Micro Tetris (`7 × 17`)**
-  - **Gameplay:** Uses `set_rotation(90)` to turn the board into a tall `7 × 17` well. Shift, rotate, and drop compact polyominoes (triominoes + tetrominoes tuned for 7 columns) with line-clear animations.
-  - **Controls:** `A` (Left), `B` (Right), `X` (Rotate), `Y` (Drop)
-  - **Builds:** Portrait hardware rotation (`7 × 17`), piece rotation matrices, wall kicks, row-clear compaction.
+- [x] **10. Micro Tetris / Portrait Stacker (`7 × 17`)** ([games/10_tetris.py](games/10_tetris.py))
+  - **Gameplay:** Uses `set_rotation(90)` to turn the board into a tall `7 × 17` handheld well. Shift, rotate, and drop 7-bag tetrominoes with wall kicks, a dim ghost landing preview, line-clear & quad-Tetris animations, retro SFX, and a `3×5` lines readout on Game Over.
+  - **Controls:** `A`/`←` (Left), `B`/`→` (Right), `X`/`↑` (Rotate), `Y`/`↓` (Soft Drop)
+  - **Builds:** Portrait hardware rotation (`7 × 17`), 7-bag randomizer, piece rotation & wall kicks, DAS/soft-drop hold handling, row-clear compaction.
 
 - [ ] **11. Torchlight Micro-Rogue (Scrolling Dungeon)**
   - **Gameplay:** Explore a larger procedural dungeon (e.g., `32 × 32`) viewed through a scrolling `17 × 7` camera centered on your hero, with warm torchlight brightness falloff, keys, doors, and bump-to-attack monsters.
