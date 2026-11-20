@@ -271,3 +271,26 @@ def test_ai_player_clears_twenty_lines_and_renders_all_states() -> None:
     game.render(uhm)
     uhm.show()
     sfx.close()
+
+
+def test_ghost_shadow_uses_single_neutral_tone_across_pieces() -> None:
+    mod = _load_tetris_module()
+    get_state().reset()
+    uhm = UnicornHATMini()
+    uhm.set_rotation(90)
+
+    game = mod.TetrisGame(rng=random.Random(3))
+    for kind in ("T", "I", "Z", "O"):
+        game.piece_kind = kind
+        game.piece_rot = 0
+        game.piece_x = 1
+        game.piece_y = 1
+        gy = game.ghost_y()
+        assert gy - game.piece_y >= 2
+
+        game.render(uhm)
+        uhm.show()
+        pixels, _, _ = get_state().snapshot_display()
+        for gx, g_row in game._cells_for(kind, game.piece_x, gy, 0):
+            assert pixels[16 - g_row][gx] == mod.GHOST_RGB
+

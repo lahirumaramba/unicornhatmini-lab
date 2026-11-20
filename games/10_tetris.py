@@ -63,10 +63,15 @@ RESTART_COOLDOWN = 0.30
 
 LINE_SCORE_TABLE = {1: 100, 2: 300, 3: 500, 4: 800}
 
+# Uniform neutral monochrome tone for the landing shadow (distinct from all colored pieces)
+GHOST_RGB: RGB = (68, 68, 72)
+
 # Classic 7 tetrominoes: (active_rgb, spawn_x, spawn_y, 4 clockwise rotation states)
+# Colors use pure 1- or 2-channel RGB values (0 on unused dies) so 6-bit HT16D35A
+# PWM scaling never hits sub-threshold 1-3 LSB forward-voltage variance across LEDs.
 TETROMINOES: dict[str, tuple[RGB, int, int, tuple[tuple[Coord, ...], ...]]] = {
     "I": (
-        (40, 225, 255),  # Cyan
+        (0, 230, 255),  # Cyan
         1,
         -1,
         (
@@ -77,7 +82,7 @@ TETROMINOES: dict[str, tuple[RGB, int, int, tuple[tuple[Coord, ...], ...]]] = {
         ),
     ),
     "O": (
-        (255, 215, 35),  # Gold
+        (255, 215, 0),  # Gold
         2,
         0,
         (
@@ -88,7 +93,7 @@ TETROMINOES: dict[str, tuple[RGB, int, int, tuple[tuple[Coord, ...], ...]]] = {
         ),
     ),
     "T": (
-        (195, 65, 255),  # Amethyst
+        (200, 0, 255),  # Amethyst
         2,
         0,
         (
@@ -99,7 +104,7 @@ TETROMINOES: dict[str, tuple[RGB, int, int, tuple[tuple[Coord, ...], ...]]] = {
         ),
     ),
     "S": (
-        (50, 235, 95),  # Emerald
+        (0, 240, 0),  # Emerald
         2,
         0,
         (
@@ -110,7 +115,7 @@ TETROMINOES: dict[str, tuple[RGB, int, int, tuple[tuple[Coord, ...], ...]]] = {
         ),
     ),
     "Z": (
-        (255, 55, 65),  # Crimson
+        (255, 0, 0),  # Crimson
         2,
         0,
         (
@@ -121,7 +126,7 @@ TETROMINOES: dict[str, tuple[RGB, int, int, tuple[tuple[Coord, ...], ...]]] = {
         ),
     ),
     "J": (
-        (55, 110, 255),  # Cobalt
+        (0, 85, 255),  # Cobalt
         2,
         0,
         (
@@ -132,7 +137,7 @@ TETROMINOES: dict[str, tuple[RGB, int, int, tuple[tuple[Coord, ...], ...]]] = {
         ),
     ),
     "L": (
-        (255, 140, 30),  # Tangerine
+        (255, 115, 0),  # Tangerine
         2,
         0,
         (
@@ -594,13 +599,12 @@ class TetrisGame:
                 active_rgb, _, _, _ = TETROMINOES[self.piece_kind]
                 gy = self.ghost_y()
                 if gy - self.piece_y >= 2:
-                    ghost_rgb = _scale_rgb(active_rgb, 0.28)
                     for gx, g_row in self._cells_for(
                         self.piece_kind, self.piece_x, gy, self.piece_rot
                     ):
                         if 0 <= gx < WIDTH and 0 <= g_row < HEIGHT:
                             if self.grid[g_row][gx] is None:
-                                uhm.set_pixel(gx, g_row, *ghost_rgb)
+                                uhm.set_pixel(gx, g_row, *GHOST_RGB)
 
                 piece_rgb = active_rgb
                 if self.lock_timer > 0.0:
@@ -657,14 +661,8 @@ class TetrisGame:
 
     def _render_game_over(self, uhm: UnicornHATMini) -> None:
         # Decorative tetromino border bars at top (y=0..1) and bottom (y=15..16)
-        palette: tuple[RGB, ...] = (
-            (40, 225, 255),
-            (255, 215, 35),
-            (195, 65, 255),
-            (50, 235, 95),
-            (255, 55, 65),
-            (55, 110, 255),
-            (255, 140, 30),
+        palette: tuple[RGB, ...] = tuple(
+            spec[0] for spec in TETROMINOES.values()
         )
         for x in range(WIDTH):
             if self.is_new_best and self.lines > 0:
@@ -764,6 +762,12 @@ def main() -> None:
         "  Press Esc or Ctrl+C to quit."
     )
 
+    # On physical HT16D35A hardware (`uhm.disp` present, no simulator `_state`),
+    # only push SPI frames when the 6-bit pixel buffer actually changes so we don't
+    # hammer Display RAM 60x/sec mid-PWM scan while a piece sits on the same row.
+    is_hardware = hasattr(uhm, "disp") and not hasattr(uhm, "_state")
+    last_hw_frame: tuple[tuple[int, int, int], ...] | None = None
+
     last_t = time.monotonic()
     try:
         while True:
@@ -778,7 +782,15 @@ def main() -> None:
             )
             game.update(dt)
             game.render(uhm)
-            uhm.show()
+
+            if is_hardware:
+                hw_frame = tuple((c[0], c[1], c[2]) for c in uhm.disp)
+                if hw_frame != last_hw_frame:
+                    uhm.show()
+                    last_hw_frame = hw_frame
+            else:
+                uhm.show()
+
             time.sleep(1 / 60)
     except KeyboardInterrupt:
         uhm.clear()
