@@ -51,7 +51,10 @@ Every game in [`games/`](games/) is pure hardware-compatible Python — playable
 | # | Game | Layout | Description | Run |
 | :---: | :--- | :---: | :--- | :--- |
 | **01** | **Mattel Auto Race (1976)** | `7×17` Portrait | Shift through 4 gears, dodge 3 lanes of traffic, and beat the timer across 4 laps. | `uv run python games/01_auto_race.py` |
+| **02** | **Simon Says** | `17×7` Landscape | Repeat expanding 4-corner color & musical patterns using the matching corner buttons (`A`/`B`/`X`/`Y`). | `uv run python games/02_simon_says.py` |
+| **03** | **Falling Catcher** | `17×7` Landscape | Slide a 3-pixel shield paddle to catch emerald sparks & cyan stars while dodging red meteors. | `uv run python games/03_falling_catcher.py` |
 | **04** | **Flappy Pixel** | `17×7` Landscape | Tap any button to flap a glowing pixel through scrolling pipe gaps with arcade SFX. | `uv run python games/04_flappy_pixel.py` |
+| **06** | **Gradient Snake** | `17×7` Landscape | Grow across all 119 cells with a head-to-tail HSV gradient, cardinal or `--relative` steering, and retro SFX. | `uv run python games/06_snake.py` |
 | **10** | [**Micro Tetris**](docs/micro_tetris.md) | `7×17` Portrait | Stack 7-bag tetrominoes with wall kicks, ghost preview, line-clear flashes, and retro SFX. | `uv run python games/10_tetris.py` |
 
 Games and demos also share a lightweight retro synthesizer ([`games/common/sound.py`](games/common/sound.py)) that plays through `pygame.mixer` on desktop or a Bluetooth speaker on Raspberry Pi.

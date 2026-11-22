@@ -35,7 +35,7 @@ if _REPO_ROOT not in sys.path:
 from gpiozero import Button
 from unicornhatmini import UnicornHATMini
 
-from games.common import SoundBank, make_sequence, make_wav
+from games.common import DisplayPacer, SoundBank, create_display, make_sequence, make_wav
 
 # BCM GPIO pins for physical tactile buttons
 PIN_A = 5
@@ -738,9 +738,8 @@ def build_sound_bank() -> SoundBank:
 
 
 def main() -> None:
-    uhm = UnicornHATMini()
-    uhm.set_brightness(0.25)
-    uhm.set_rotation(90)  # Vertical 7x17 portrait well
+    uhm = create_display(rotation=90)  # Vertical 7x17 portrait well
+    pacer = DisplayPacer(uhm)
 
     sfx = build_sound_bank()
     game = TetrisGame(on_sound=sfx.play)
@@ -762,12 +761,6 @@ def main() -> None:
         "  Press Esc or Ctrl+C to quit."
     )
 
-    # On physical HT16D35A hardware (`uhm.disp` present, no simulator `_state`),
-    # only push SPI frames when the 6-bit pixel buffer actually changes so we don't
-    # hammer Display RAM 60x/sec mid-PWM scan while a piece sits on the same row.
-    is_hardware = hasattr(uhm, "disp") and not hasattr(uhm, "_state")
-    last_hw_frame: tuple[tuple[int, int, int], ...] | None = None
-
     last_t = time.monotonic()
     try:
         while True:
@@ -782,14 +775,7 @@ def main() -> None:
             )
             game.update(dt)
             game.render(uhm)
-
-            if is_hardware:
-                hw_frame = tuple((c[0], c[1], c[2]) for c in uhm.disp)
-                if hw_frame != last_hw_frame:
-                    uhm.show()
-                    last_hw_frame = hw_frame
-            else:
-                uhm.show()
+            pacer.sync(now)
 
             time.sleep(1 / 60)
     except KeyboardInterrupt:

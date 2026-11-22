@@ -16,15 +16,15 @@ A curated progression of 12 pixel games tailored specifically for the **Pimoroni
   - **Controls:** `A` (Left player), `X` (Right player / vs. CPU), `B` (Reset)
   - **Builds:** Frame timing, edge-triggered button callbacks, 1D score/position rendering.
 
-- [ ] **2. Simon Says (4-Corner Memory)**
-  - **Gameplay:** The four corners of the `17 × 7` matrix (`A`=Red, `B`=Blue, `X`=Yellow, `Y`=Green) pulse an expanding color pattern; repeat it using the matching corner buttons.
+- [x] **2. Simon Says (4-Corner Memory)** ([games/02_simon_says.py](games/02_simon_says.py))
+  - **Gameplay:** The four corners of the `17 × 7` matrix (`A`=Red, `B`=Blue, `X`=Cyan, `Y`=Green) pulse an expanding color pattern; repeat it using the matching corner buttons.
   - **Controls:** `A`, `B`, `X`, `Y` (direct 1:1 match with the 4 physical corners)
-  - **Builds:** Simple game state machine (`WATCH` → `INPUT` → `GAME_OVER`), sequence playback, color-fade animations.
+  - **Builds:** Simple game state machine (`WATCH` → `INPUT` → `DYING` → `GAME_OVER`), tiered sequence playback, radial color-fade animations, musical triad SFX, expected-corner hint, `3×5` score readout.
 
-- [ ] **3. Falling Catcher**
-  - **Gameplay:** Slide a 2–3 pixel paddle along the bottom row to catch falling gold sparks while dodging red hazards as drop speed increases.
-  - **Controls:** `B` (Move Left), `Y` (Move Right), `A` (Restart)
-  - **Builds:** Continuous entity spawning, tick speed-up, basic point/paddle collision.
+- [x] **3. Falling Catcher** ([games/03_falling_catcher.py](games/03_falling_catcher.py))
+  - **Gameplay:** Slide a 3-pixel shield paddle along the bottom row to catch falling emerald sparks (and rare ice-cyan shield stars) while dodging crimson meteors as drop speed increases.
+  - **Controls:** `B` (Move Left, tap or hold), `Y` (Move Right, tap or hold), `A` (Start / Restart)
+  - **Builds:** Reachability-fair continuous entity spawning, tick speed-up, paddle shield encoding, DAS auto-shift, point/paddle collision, `3×5` score readout.
 
 ---
 
@@ -40,10 +40,10 @@ A curated progression of 12 pixel games tailored specifically for the **Pimoroni
   - **Controls:** `A`/`B` (Left paddle Up/Down), `X`/`Y` (Right paddle Up/Down — or toggle AI opponent)
   - **Builds:** 2D ball velocity, paddle deflection angles, simple AI tracking.
 
-- [ ] **6. Gradient Snake**
+- [x] **6. Gradient Snake** ([games/06_snake.py](games/06_snake.py))
   - **Gameplay:** Classic growing snake across all 119 cells (`17 × 7`), using a head-to-tail color gradient so the body path stays readable even when tightly coiled.
-  - **Controls:** 2-button relative steering (`A` = Turn Left, `X` = Turn Right) or 4-button cardinal mode
-  - **Builds:** Deque grid body management, unoccupied food spawning, self-collision, HSV trail gradients.
+  - **Controls:** 4-button cardinal mode (`A`/`←`=Left, `B`/`→`=Right, `X`/`↑`=Up, `Y`/`↓`=Down) or 2-button relative steering (`--relative`: `A` = Turn Left, `X` = Turn Right)
+  - **Builds:** Deque grid body management, buffered turn queue, simultaneous tail-vacate collision, unoccupied food spawning, HSV trail gradients & digestive gulp pulses, `3×5` score readout.
 
 ---
 

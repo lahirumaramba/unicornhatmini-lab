@@ -31,7 +31,7 @@ if _REPO_ROOT not in sys.path:
 from gpiozero import Button
 from unicornhatmini import UnicornHATMini
 
-from games.common import SoundBank, make_sequence, make_wav
+from games.common import DisplayPacer, SoundBank, create_display, make_sequence, make_wav
 
 # BCM GPIO pins for physical tactile buttons
 PIN_A = 5
@@ -474,9 +474,8 @@ def build_sound_bank() -> SoundBank:
 
 
 def main() -> None:
-    uhm = UnicornHATMini()
-    uhm.set_brightness(0.25)
-    uhm.set_rotation(0)  # Standard 17x7 landscape corridor
+    uhm = create_display(rotation=0)  # Standard 17x7 landscape corridor
+    pacer = DisplayPacer(uhm)
 
     sfx = build_sound_bank()
     game = FlappyPixelGame(on_sound=sfx.play)
@@ -504,7 +503,7 @@ def main() -> None:
 
             game.update(dt)
             game.render(uhm)
-            uhm.show()
+            pacer.sync(now)
             time.sleep(1 / 60)
     except KeyboardInterrupt:
         uhm.clear()

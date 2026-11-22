@@ -19,11 +19,19 @@ from __future__ import annotations
 
 import colorsys
 import random
+import sys
 import time
 from dataclasses import dataclass
+from pathlib import Path
+
+_REPO_ROOT = str(Path(__file__).resolve().parents[1])
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
 
 from gpiozero import Button
 from unicornhatmini import UnicornHATMini
+
+from games.common import DisplayPacer, create_display
 
 # BCM GPIO pins for physical tactile buttons
 PIN_A = 5
@@ -339,9 +347,8 @@ class AutoRaceGame:
 
 
 def main() -> None:
-    uhm = UnicornHATMini()
-    uhm.set_brightness(0.25)
-    uhm.set_rotation(90)  # Vertical 7x17 handheld orientation!
+    uhm = create_display(rotation=90)  # Vertical 7x17 handheld orientation!
+    pacer = DisplayPacer(uhm)
 
     game = AutoRaceGame()
 
@@ -371,11 +378,12 @@ def main() -> None:
 
             game.update(dt)
             game.render(uhm)
-            uhm.show()
+            pacer.sync(now)
             time.sleep(1 / 60)
     except KeyboardInterrupt:
         uhm.clear()
         uhm.show()
+    finally:
         for btn in (button_a, button_b, button_x, button_y):
             btn.close()
 
