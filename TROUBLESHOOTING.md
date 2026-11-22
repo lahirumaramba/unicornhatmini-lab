@@ -4,8 +4,16 @@ Common setup and hardware issues on Raspberry Pi and desktop platforms.
 
 ---
 
-## 1. `lgpio.error: 'GPIO busy'` on Raspberry Pi
+## 1. `FileNotFoundError` (`spidev.SpiDev(0, 0)`) or `lgpio.error: 'GPIO busy'` on Raspberry Pi
 
+If SPI is not enabled yet:
+```text
+File ".../unicornhatmini/__init__.py", line 45, in __init__
+    self.left_matrix = (spidev.SpiDev(0, 0), 8, 0)
+FileNotFoundError: [Errno 2] No such file or directory
+```
+
+Or if SPI is enabled without remapping chip-selects:
 ```text
 File ".../unicornhatmini/__init__.py", line 57, in __init__
     GPIO.setup(pin, GPIO.OUT, initial=GPIO.HIGH)
@@ -13,20 +21,27 @@ lgpio.error: 'GPIO busy'
 ```
 
 ### Why it happens
-Pimoroni's `unicornhatmini` library opens `/dev/spidev0.*` for SPI data/clock (`GPIO 10/11`), **and** manually claims `GPIO 8` (`CE0`) and `GPIO 7` (`CE1`) as regular GPIO outputs. On Raspberry Pi OS Bookworm / Trixie (and all Pi 5 boards), `rpi-lgpio` uses the Linux GPIO character device, where the kernel `spi0` driver strictly locks `GPIO 8` and `GPIO 7`.
+1. **`FileNotFoundError`:** SPI is disabled by default on Raspberry Pi OS, so `/dev/spidev0.0` and `/dev/spidev0.1` do not exist until `dtparam=spi=on` is enabled and the Pi reboots.
+2. **`GPIO busy`:** Pimoroni's `unicornhatmini` library opens `/dev/spidev0.*` for SPI data/clock (`GPIO 10/11`), **and** manually claims `GPIO 8` (`CE0`) and `GPIO 7` (`CE1`) as regular GPIO outputs. On Raspberry Pi OS Bookworm / Trixie (and all Pi 5 boards), `rpi-lgpio` uses the Linux GPIO character device, where the kernel `spi0` driver strictly locks `GPIO 8` and `GPIO 7`.
 
-### Fix
-1. Make sure another Python script isn't already holding the pins in the background:
+### Fix (One-Time Pi Setup)
+1. Enable hardware SPI **and** remap the kernel's SPI chip-selects onto **GPIO 26 & 27** (which are unconnected on the Unicorn HAT Mini PCB), then reboot once:
+   ```bash
+   sudo raspi-config nonint do_spi 0
+   grep -qxF "dtoverlay=spi0-2cs,cs0_pin=26,cs1_pin=27" /boot/firmware/config.txt \
+     || echo "dtoverlay=spi0-2cs,cs0_pin=26,cs1_pin=27" | sudo tee -a /boot/firmware/config.txt
+   sudo reboot
+   ```
+   *(On older Raspberry Pi OS releases where `/boot/firmware/config.txt` does not exist, use `/boot/config.txt` instead.)*
+2. After rebooting, verify the SPI devices exist:
+   ```bash
+   ls /dev/spidev0.*
+   # Expected: /dev/spidev0.0  /dev/spidev0.1
+   ```
+3. If you ever see `GPIO busy` later, make sure another Python script isn't already holding the pins in the background:
    ```bash
    pkill -f python
    ```
-2. Remap the kernel's hardware SPI chip-selects onto **GPIO 26 & 27** (which are unconnected on the Unicorn HAT Mini PCB), then reboot once:
-   ```bash
-   sudo raspi-config nonint do_spi 0
-   echo "dtoverlay=spi0-2cs,cs0_pin=26,cs1_pin=27" | sudo tee -a /boot/firmware/config.txt
-   sudo reboot
-   ```
-   *(On older Raspberry Pi OS releases where `/boot/firmware/config.txt` does not exist, append to `/boot/config.txt` instead.)*
 
 ---
 

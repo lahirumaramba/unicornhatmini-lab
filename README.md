@@ -67,7 +67,7 @@ uv sync
 uv run python games/01_auto_race.py
 ```
 
-- **First-Time Pi Setup & Troubleshooting:** Hit `GPIO busy`, SPI/build issues, or prefer system `python3`? See [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+- **First-Time Pi Setup & Troubleshooting:** Hit `FileNotFoundError` (`SpiDev`), `GPIO busy`, build issues, or prefer system `python3`? See [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 - **Bluetooth Audio:** Pair a speaker to a headless Pi Zero 2 W with [BLUETOOTH_AUDIO.md](BLUETOOTH_AUDIO.md).
 - **3D-Printable Enclosure:** Build a pocketable diffused handheld case for Pi Zero 2 W + Unicorn HAT Mini with [enclosure/README.md](enclosure/README.md).
 - **Tests:** Run the test suite anytime with `uv run pytest`.
