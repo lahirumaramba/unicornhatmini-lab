@@ -5,11 +5,15 @@ Welcome! This repo brings together two projects for the [Pimoroni Unicorn HAT Mi
 1. **Unicorn HAT Mini Simulator** — Develop on your Mac or PC using standard hardware imports, then run the **exact same Python file** on a Raspberry Pi with zero code changes.
 2. **Tiny Pixel Games** — A growing arcade of retro games crafted for `119` RGB pixels and `4` buttons.
 
-![Unicorn HAT Mini Simulator Preview](docs/simulator_preview.png)
+[![Full build video on YouTube](docs/youtube_thumbnail.jpg)](https://www.youtube.com/watch?v=MZLYxt64Hm0)
+
+▶ [**Full build video on YouTube**](https://www.youtube.com/watch?v=MZLYxt64Hm0)
 
 ---
 
 ## 1. The Simulator
+
+![Unicorn HAT Mini Simulator Preview](docs/simulator_preview.png)
 
 Your scripts import `unicornhatmini` and `gpiozero` just like they would on a Raspberry Pi:
 
